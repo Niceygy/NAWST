@@ -32,7 +32,7 @@ func UpdateCountryTable(domain string, country string, week time.Time) {
 	db, dbCloser := OpenDatabase()
 
 	defer dbCloser()
-	res := db.QueryRow("SELECT COUNT(*) FROM countries WHERE domain = ? AND path = ?;", domain, country)
+	res := db.QueryRow("SELECT COUNT(*) FROM countries WHERE domain = ? AND country = ?;", domain, country)
 	var rows int
 	res.Scan(&rows)
 
@@ -41,7 +41,7 @@ func UpdateCountryTable(domain string, country string, week time.Time) {
 	var err error
 
 	if hasRow {
-		_, err = db.Exec("UPDATE countries SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, country, week.Format(time.DateOnly))
+		_, err = db.Exec("UPDATE countries SET views = views + 1 WHERE domain = ? AND country = ? AND weekStarting = ?", domain, country, week.Format(time.DateOnly))
 	} else {
 		_, err = db.Exec("INSERT INTO countries (domain, country, weekStarting, views) VALUES (?, ?, ?, ?)",
 			domain, country, week.Format(time.DateOnly), 1)
