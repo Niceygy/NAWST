@@ -3,18 +3,17 @@ package data
 import (
 	"encoding/json"
 	"io"
-	"time"
 
 	"niceygy.net/nawst/panicHandler"
 )
 
 type WebViewEntry struct {
-	Domain            string
-	Path              string
-	DateTime          time.Time
-	Country           string
-	VisitedInLastWeek bool
-	VisitedAtAll      bool
+	Domain string
+	Path   string
+	// DateTime          time.Time
+	Country string
+	// VisitedInLastWeek bool
+	// VisitedAtAll      bool
 }
 
 func (w *WebViewEntry) FromJSONBody(body io.ReadCloser) {
@@ -37,12 +36,12 @@ func (w *WebViewEntry) FromJSONBody(body io.ReadCloser) {
 	}
 
 	// if val, ok := jsonMap["vb"].(bool); ok {
-	w.VisitedAtAll = false
+	// w.VisitedAtAll = false
 	// }
 
 	// if val, ok := jsonMap["lw"].(bool); ok {
-	w.VisitedInLastWeek = false
+	// w.VisitedInLastWeek = false
 	// }
-	w.DateTime = time.Now()
+	// w.DateTime = time.Now()
 
 }

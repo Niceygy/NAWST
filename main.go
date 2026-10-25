@@ -29,7 +29,6 @@ func main() {
 	e.Use(middlewares.CORSWithConfig(middlewares.CORSConfig{
 		AllowOrigins: LoadAllowedOrigins(),
 	}))
-	// e.Use(middlewares.CORS("http://localhost:8080", "https://niceygy.net", "https://*.niceygy.net"))
 	e.Use(middlewares.Gzip())
 
 	e.Any("/data/*", web.HandleWeb)

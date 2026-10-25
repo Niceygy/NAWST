@@ -7,7 +7,6 @@ import (
 
 	"github.com/labstack/echo/v5"
 	"niceygy.net/nawst/data"
-	"niceygy.net/nawst/utils"
 )
 
 //go:embed widget.js
@@ -25,7 +24,7 @@ func HandleServer(c *echo.Context) error {
 			var renderData map[string]any = map[string]any{
 				"scriptIngestURL": os.Getenv("PUBLIC_ENDPOINT") + "/script/ingest",
 			}
-			JSWidgetText = utils.RenderTemplate(JSWidgetContent, "widget.js", renderData)
+			JSWidgetText = RenderTemplate(JSWidgetContent, "widget.js", renderData)
 		}
 		c.Response().WriteHeader(200)
 		c.Response().Header().Add("Content-Type", "application/javascript")

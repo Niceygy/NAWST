@@ -7,16 +7,51 @@ import (
 	"niceygy.net/nawst/panicHandler"
 )
 
-// var LoadedEntries []WebViewEntry
+func UpdatePageTable(domain string, path string, week time.Time) {
+	db, dbCloser := OpenDatabase()
+
+	defer dbCloser()
+	res := db.QueryRow("SELECT COUNT(*) FROM pages WHERE domain = ? AND path = ?;", domain, path)
+	var rows int
+	res.Scan(&rows)
+
+	var hasRow bool = rows > 0
+
+	var err error
+
+	if hasRow {
+		_, err = db.Exec("UPDATE pages SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, path, week.Format(time.DateOnly))
+	} else {
+		_, err = db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?)",
+			domain, path, week.Format(time.DateOnly), 1, 1)
+	}
+	panicHandler.PanicIfErr("UpdatePageTable", err)
+}
+
+func UpdateCountryTable(domain string, country string, week time.Time) {
+	db, dbCloser := OpenDatabase()
+
+	defer dbCloser()
+	res := db.QueryRow("SELECT COUNT(*) FROM countries WHERE domain = ? AND path = ?;", domain, country)
+	var rows int
+	res.Scan(&rows)
+
+	var hasRow bool = rows > 0
+
+	var err error
+
+	if hasRow {
+		_, err = db.Exec("UPDATE countries SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, country, week.Format(time.DateOnly))
+	} else {
+		_, err = db.Exec("INSERT INTO countries (domain, country, weekStarting, views) VALUES (?, ?, ?, ?)",
+			domain, country, week.Format(time.DateOnly), 1)
+	}
+	panicHandler.PanicIfErr("UpdatePageTable", err)
+}
 
 func CreateNewEntry(body io.ReadCloser) {
 	new := WebViewEntry{}
 	new.FromJSONBody(body)
-	// LoadedEntries = append(LoadedEntries, new)
-	// log.Printf("Got new entry:\nDomain=%s\nPath=%s\nCountry=%s\nHasVisitedBefore=%t", new.Domain, new.Path, new.Country, new.HasVisitedBefore)
-	db, dbCloser := OpenDatabase()
-
-	defer dbCloser()
 
 	var monday time.Time = time.Now()
 
@@ -24,20 +59,6 @@ func CreateNewEntry(body io.ReadCloser) {
 		monday = monday.Add((time.Hour * -24))
 	}
 
-	res := db.QueryRow("SELECT COUNT(*) FROM pages WHERE domain = ? AND path = ?;", new.Domain, new.Path)
-	var rows int
-	res.Scan(&rows)
-
-	var hasRow bool = rows > 0
-
-	// fmt.Printf("HasRow=%t", hasRow)
-	var err error
-
-	if hasRow {
-		_, err = db.Exec("UPDATE pages SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", new.Domain, new.Path, monday.Format(time.DateOnly))
-	} else {
-		_, err = db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?)",
-			new.Domain, new.Path, monday.Format(time.DateOnly), 1, 1)
-	}
-	panicHandler.PanicIfErr("CreateNewEntry", err)
+	UpdateCountryTable(new.Domain, new.Country, monday)
+	UpdatePageTable(new.Domain, new.Path, monday)
 }
