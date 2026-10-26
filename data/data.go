@@ -22,7 +22,7 @@ func UpdatePageTable(domain string, path string, week time.Time) {
 	if hasRow {
 		_, err = db.Exec("UPDATE pages SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, path, week.Format(time.DateOnly))
 	} else {
-		_, err = db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?)",
+		_, err = db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?);",
 			domain, path, week.Format(time.DateOnly), 1, 1)
 	}
 	panicHandler.PanicIfErr("UpdatePageTable", err)
@@ -41,9 +41,9 @@ func UpdateCountryTable(domain string, country string, week time.Time) {
 	var err error
 
 	if hasRow {
-		_, err = db.Exec("UPDATE countries SET views = views + 1 WHERE domain = ? AND country = ? AND weekStarting = ?", domain, country, week.Format(time.DateOnly))
+		_, err = db.Exec("UPDATE countries SET views = views + 1 WHERE domain = ? AND country = ? AND weekStarting = ?;", domain, country, week.Format(time.DateOnly))
 	} else {
-		_, err = db.Exec("INSERT INTO countries (domain, country, weekStarting, views) VALUES (?, ?, ?, ?)",
+		_, err = db.Exec("INSERT INTO countries (domain, country, weekStarting, views) VALUES (?, ?, ?, ?);",
 			domain, country, week.Format(time.DateOnly), 1)
 	}
 	panicHandler.PanicIfErr("UpdatePageTable", err)

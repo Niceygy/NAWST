@@ -2,6 +2,8 @@ package data
 
 import (
 	"database/sql"
+	"log"
+	"os"
 
 	_ "github.com/mattn/go-sqlite3"
 	"niceygy.net/nawst/panicHandler"
@@ -26,14 +28,23 @@ CREATE TABLE IF NOT EXISTS countries (
 	views INT
 )`
 
+var dbFilePath string = ""
+
 func OpenDatabase() (*sql.DB, func()) {
-	// DatabaseLock.Lock()
-	db, err := sql.Open("sqlite3", "db/db.sqlite")
+	if len(dbFilePath) < 1 {
+		dir := os.Getenv("DATA_PATH")
+		if len(dir) < 1 {
+			log.Panicf("DATA_PATH is nil! (Got %s)", dir)
+		} else {
+			dbFilePath = dir + "/db.sqlite"
+		}
+	}
+
+	db, err := sql.Open("sqlite3", dbFilePath)
 	panicHandler.PanicIfErr("OpenDatabase", err)
 
 	dbCloser := func() {
 		panicHandler.PanicIfErr("dbCloser", db.Close())
-		// DatabaseLock.Unlock()
 	}
 
 	return db, dbCloser
@@ -44,6 +55,8 @@ func MakeTables() {
 
 	defer dbCloser()
 
-	db.Exec(PAGE_TABLE_STATEMENT)
-	db.Exec(COUNTRY_TABLE_STATEMENT)
+	_, err := db.Exec(PAGE_TABLE_STATEMENT)
+	panicHandler.PanicIfErr("MakeTables", err)
+	_, err = db.Exec(COUNTRY_TABLE_STATEMENT)
+	panicHandler.PanicIfErr("MakeTables", err)
 }

@@ -28,8 +28,8 @@ func HandleServer(c *echo.Context) error {
 		}
 		c.Response().WriteHeader(200)
 		c.Response().Header().Add("Content-Type", "application/javascript")
-		c.Response().Write([]byte(JSWidgetText))
-		return nil
+		_, err := c.Response().Write([]byte(JSWidgetText))
+		return err
 
 	default:
 		return c.NoContent(http.StatusNotFound)
