@@ -55,7 +55,7 @@ func CreateNewEntry(body io.ReadCloser) {
 
 	var monday time.Time = time.Now()
 
-	for monday.Weekday().String() != "Monday" {
+	for monday.Weekday() != time.Monday {
 		monday = monday.Add((time.Hour * -24))
 	}
 

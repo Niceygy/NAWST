@@ -4,6 +4,7 @@ import (
 	"embed"
 	"net/http"
 	"os"
+	"runtime/debug"
 
 	"github.com/labstack/echo/v5"
 	"niceygy.net/nawst/data"
@@ -21,9 +22,13 @@ func HandleServer(c *echo.Context) error {
 
 	case "/script/js":
 		if len(JSWidgetText) < 1 {
+			info, _ := debug.ReadBuildInfo()
+			// log.Print(info.Main.Version)
 			var renderData map[string]any = map[string]any{
 				"scriptIngestURL": os.Getenv("PUBLIC_ENDPOINT") + "/script/ingest",
+				"buildVersion":    info.Main.Version,
 			}
+
 			JSWidgetText = RenderTemplate(JSWidgetContent, "widget.js", renderData)
 		}
 		c.Response().WriteHeader(200)

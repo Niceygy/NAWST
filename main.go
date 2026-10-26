@@ -2,7 +2,9 @@ package main
 
 import (
 	"log"
+	"net/http"
 	"os"
+	"runtime/debug"
 	"strings"
 
 	"github.com/labstack/echo/v5"
@@ -23,6 +25,8 @@ func LoadAllowedOrigins() []string {
 }
 
 func main() {
+	info, _ := debug.ReadBuildInfo()
+	log.Printf("Loading %s %s", info.Main.Path, info.Main.Version)
 	data.MakeTables()
 	e := echo.New()
 
@@ -33,6 +37,9 @@ func main() {
 
 	e.Any("/data/*", web.HandleWeb)
 	e.Any("/script/*", server.HandleServer)
+	e.RouteNotFound("/*", func(c *echo.Context) error {
+		return c.Redirect(http.StatusMovedPermanently, "https://niceygy.net/projects/nawst")
+	})
 
 	e.Start("0.0.0.0:8089")
 }
