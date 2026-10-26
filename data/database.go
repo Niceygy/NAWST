@@ -37,6 +37,7 @@ func OpenDatabase() (*sql.DB, func()) {
 			log.Panicf("DATA_PATH is nil! (Got %s)", dir)
 		} else {
 			dbFilePath = dir + "/db.sqlite"
+			log.Printf("Using database file at '%s'", dbFilePath)
 		}
 	}
 
