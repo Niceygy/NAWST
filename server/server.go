@@ -27,7 +27,6 @@ func HandleServer(c *echo.Context) error {
 	case "/script/js":
 		if len(JSWidgetText) < 1 {
 			info, _ := debug.ReadBuildInfo()
-			// log.Print(info.Main.Version)
 			var renderData map[string]any = map[string]any{
 				"serverAddress": os.Getenv("PUBLIC_ENDPOINT"),
 				"buildVersion":  info.Main.Version,
