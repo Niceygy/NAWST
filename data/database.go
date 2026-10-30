@@ -28,6 +28,13 @@ CREATE TABLE IF NOT EXISTS countries (
 	views INT
 )`
 
+const ERRORS_TABLE_STATEMENT string = `
+CREATE TABLE IF NOT EXISTS errors (
+	key INTEGER PRIMARY KEY,
+	url TEXT,
+	errorMessage TEXT
+)`
+
 var dbFilePath string = ""
 
 func OpenDatabase() (*sql.DB, func()) {
@@ -59,5 +66,7 @@ func MakeTables() {
 	_, err := db.Exec(PAGE_TABLE_STATEMENT)
 	panicHandler.PanicIfErr("MakeTables", err)
 	_, err = db.Exec(COUNTRY_TABLE_STATEMENT)
+	panicHandler.PanicIfErr("MakeTables", err)
+	_, err = db.Exec(ERRORS_TABLE_STATEMENT)
 	panicHandler.PanicIfErr("MakeTables", err)
 }

@@ -62,3 +62,17 @@ func CreateNewEntry(body io.ReadCloser) {
 	UpdateCountryTable(new.Domain, new.Country, monday)
 	UpdatePageTable(new.Domain, new.Path, monday)
 }
+
+func CreateNewErrorEntry(body io.ReadCloser) {
+	new := WebErrorEntry{}
+	new.FromJSONBody(body)
+
+	db, dbCloser := OpenDatabase()
+
+	defer dbCloser()
+
+	var fullUrl string = new.Domain + new.Path
+
+	_, err := db.Exec("INSERT INTO errors (url, errorMessage) VALUES (?, ?);", fullUrl, new.Message)
+	panicHandler.PanicIfErr("UpdateErrorsTable", err)
+}

@@ -8,12 +8,9 @@ import (
 )
 
 type WebViewEntry struct {
-	Domain string
-	Path   string
-	// DateTime          time.Time
+	Domain  string
+	Path    string
 	Country string
-	// VisitedInLastWeek bool
-	// VisitedAtAll      bool
 }
 
 func (w *WebViewEntry) FromJSONBody(body io.ReadCloser) {
@@ -25,6 +22,32 @@ func (w *WebViewEntry) FromJSONBody(body io.ReadCloser) {
 		w.Country = GetCountryFromTZ(val)
 	} else {
 		w.Country = "Unknown"
+	}
+
+	if val, ok := jsonMap["dm"].(string); ok {
+		w.Domain = val
+	}
+
+	if val, ok := jsonMap["pt"].(string); ok {
+		w.Path = val
+	}
+}
+
+type WebErrorEntry struct {
+	Domain  string
+	Path    string
+	Message string
+}
+
+func (w *WebErrorEntry) FromJSONBody(body io.ReadCloser) {
+	jsonMap := make(map[string]any)
+	err := json.NewDecoder(body).Decode(&jsonMap)
+	panicHandler.PanicIfErr("WebErrorEntry.FromJSONBody", err)
+
+	if val, ok := jsonMap["ms"].(string); ok {
+		w.Message = GetCountryFromTZ(val)
+	} else {
+		w.Message = "Unknown"
 	}
 
 	if val, ok := jsonMap["dm"].(string); ok {

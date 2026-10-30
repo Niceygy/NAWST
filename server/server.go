@@ -20,18 +20,22 @@ func HandleServer(c *echo.Context) error {
 		data.CreateNewEntry(c.Request().Body)
 		return c.NoContent(http.StatusOK)
 
+	case "/script/errorIngest":
+		data.CreateNewErrorEntry(c.Request().Body)
+		return c.NoContent(http.StatusOK)
+
 	case "/script/js":
 		if len(JSWidgetText) < 1 {
 			info, _ := debug.ReadBuildInfo()
 			// log.Print(info.Main.Version)
 			var renderData map[string]any = map[string]any{
-				"scriptIngestURL": os.Getenv("PUBLIC_ENDPOINT") + "/script/ingest",
-				"buildVersion":    info.Main.Version,
+				"serverAddress": os.Getenv("PUBLIC_ENDPOINT"),
+				"buildVersion":  info.Main.Version,
 			}
 
 			JSWidgetText = RenderTemplate(JSWidgetContent, "widget.js", renderData)
 		}
-		c.Response().WriteHeader(200)
+		c.Response().WriteHeader(http.StatusOK)
 		c.Response().Header().Add("Content-Type", "application/javascript")
 		_, err := c.Response().Write([]byte(JSWidgetText))
 		return err
