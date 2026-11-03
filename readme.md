@@ -7,13 +7,10 @@ A simple tool that tracks visitor numbers for my sites in a privacy friendly way
 
 ``` json
 {
-    "tz": "Your Timezone (will be used for appx location, i.e. country)",
-    "dm": "Domain you visited",
-    "pt": "Page on the domain you visited",
-    "lw": "Have you visited this domain this week?",
-    "vb": "Have you visited this domain at all?"
+	"tz": "Your Timezone (used for approximate location, i.e. country)",
+	"dm": "Domain you visited",
+	"pt": "Page on the domain you visited"
 }
 ```
 
-NAWST stores a single value in the local storage of your browser,
-which is the date you last visited this site.
+NAWST stores no data on your local machine, although the [tracking script](https://nawst.niceygy.net/script/js) may be cached.
