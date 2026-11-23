@@ -2,6 +2,7 @@ package web
 
 import (
 	"fmt"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -43,7 +44,10 @@ func HandleForDomain(c *echo.Context) error {
 		var path string
 		var visits int
 
-		rows.Scan(&path, &visits)
+		err = rows.Scan(&path, &visits)
+		if err != nil {
+			return c.String(http.StatusInternalServerError, err.Error())
+		}
 
 		result = append(result, fmt.Sprintf("> %s: %d\n", path, visits))
 	}
@@ -53,7 +57,7 @@ func HandleForDomain(c *echo.Context) error {
 	if err != nil {
 		return c.String(http.StatusInternalServerError, err.Error())
 	}
-	for i := range intLimit + 1 {
+	for i := range int(math.Min(float64(intLimit+1), float64(len(result)))) {
 		output.WriteString(result[i])
 	}
 
