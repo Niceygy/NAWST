@@ -21,6 +21,7 @@ func UpdatePageTable(domain string, path string, week time.Time) {
 
 	if hasRow {
 		_, err := db.Exec("UPDATE pages SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, path, week.Format(time.DateOnly))
+		fmt.Printf("UPDATE pages SET visits = visits + 1 WHERE domain = %s AND path = %s AND weekStarting = %s", domain, path, week.Format(time.DateOnly))
 		panicHandler.PanicIfErr("UpdatePageTable", err)
 	} else {
 		r, err := db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?);",
