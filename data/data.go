@@ -40,11 +40,12 @@ func UpdateCountryTable(domain string, country string, week time.Time) {
 
 	defer dbCloser()
 	res := db.QueryRow("SELECT COUNT(*) FROM countries WHERE domain = ? AND country = ?;", domain, country)
+	log.Printf("SELECT COUNT(*) FROM countries WHERE domain = %s AND country = %s;", domain, country)
 	var rows int
 	res.Scan(&rows)
 
 	var hasRow bool = rows > 0
-	fmt.Print(hasRow)
+	log.Print(hasRow)
 
 	if hasRow {
 		_, err := db.Exec("UPDATE countries SET views = views + 1 WHERE domain = ? AND country = ? AND weekStarting = ?;", domain, country, week.Format(time.DateOnly))
