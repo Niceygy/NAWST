@@ -35,7 +35,7 @@ CREATE TABLE IF NOT EXISTS errors (
 	errorMessage TEXT
 )`
 
-var dbFilePath string = "/app/db/db.sqlite"
+var dbFilePath string = ""
 
 func OpenDatabase() (*sql.DB, func()) {
 	if len(dbFilePath) < 1 {
