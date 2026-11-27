@@ -2,6 +2,7 @@ package server
 
 import (
 	"embed"
+	"log"
 	"net/http"
 	"os"
 	"runtime/debug"
@@ -15,6 +16,7 @@ var JSWidgetContent embed.FS
 var JSWidgetText string = ""
 
 func HandleServer(c *echo.Context) error {
+	log.Printf("Got request for %s", c.Request().URL.Path)
 	switch c.Request().URL.Path {
 	case "/script/ingest":
 		data.CreateNewEntry(c.Request().Body)

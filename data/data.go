@@ -3,6 +3,7 @@ package data
 import (
 	"fmt"
 	"io"
+	"log"
 	"time"
 
 	"niceygy.net/nawst/panicHandler"
@@ -57,6 +58,7 @@ func UpdateCountryTable(domain string, country string, week time.Time) {
 }
 
 func CreateNewEntry(body io.ReadCloser) {
+	log.Println("CreateNewEntry")
 	new := WebViewEntry{}
 	new.FromJSONBody(body)
 
@@ -65,6 +67,8 @@ func CreateNewEntry(body io.ReadCloser) {
 	for monday.Weekday() != time.Monday {
 		monday = monday.Add((time.Hour * -24))
 	}
+
+	log.Printf("Found monday %s", monday.Format(time.DateOnly))
 
 	// UpdateCountryTable(new.Domain, new.Country, monday)
 	UpdatePageTable(new.Domain, new.Path, monday)
