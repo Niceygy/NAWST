@@ -38,7 +38,7 @@ CREATE TABLE IF NOT EXISTS errors (
 var dbFilePath string = "/app/db/db.sqlite"
 
 func OpenDatabase() (*sql.DB, func()) {
-	if len(dbFilePath) > 1 {
+	if len(dbFilePath) < 1 {
 		dir := os.Getenv("DATA_PATH")
 		if len(dir) < 1 {
 			log.Panicf("DATA_PATH is nil! (Got '%s')", dir)
@@ -56,6 +56,8 @@ func OpenDatabase() (*sql.DB, func()) {
 	dbCloser := func() {
 		panicHandler.PanicIfErr("dbCloser", db.Close())
 	}
+
+	log.Println("OpenDatabase returned")
 
 	return db, dbCloser
 }
