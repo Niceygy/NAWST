@@ -26,6 +26,8 @@ func UpdatePageTable(domain string, path string, week time.Time) {
 	} else {
 		r, err := db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?);",
 			domain, path, week.Format(time.DateOnly), 1, 1)
+		fmt.Printf("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (%s, %s, %s, %d, %d);",
+			domain, path, week.Format(time.DateOnly), 1, 1)
 		fmt.Print(r)
 		panicHandler.PanicIfErr("UpdatePageTable", err)
 	}
