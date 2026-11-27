@@ -1,6 +1,7 @@
 package data
 
 import (
+	"fmt"
 	"io"
 	"time"
 
@@ -16,16 +17,18 @@ func UpdatePageTable(domain string, path string, week time.Time) {
 	res.Scan(&rows)
 
 	var hasRow bool = rows > 0
-
-	var err error
+	fmt.Print(hasRow)
 
 	if hasRow {
-		_, err = db.Exec("UPDATE pages SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, path, week.Format(time.DateOnly))
+		_, err := db.Exec("UPDATE pages SET visits = visits + 1 WHERE domain = ? AND path = ? AND weekStarting = ?", domain, path, week.Format(time.DateOnly))
+		panicHandler.PanicIfErr("UpdatePageTable", err)
 	} else {
-		_, err = db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?);",
+		r, err := db.Exec("INSERT INTO pages (domain, path, weekStarting, visits, viewers) VALUES (?, ?, ?, ?, ?);",
 			domain, path, week.Format(time.DateOnly), 1, 1)
+		fmt.Print(r)
+		panicHandler.PanicIfErr("UpdatePageTable", err)
 	}
-	panicHandler.PanicIfErr("UpdatePageTable", err)
+
 }
 
 func UpdateCountryTable(domain string, country string, week time.Time) {
@@ -37,16 +40,17 @@ func UpdateCountryTable(domain string, country string, week time.Time) {
 	res.Scan(&rows)
 
 	var hasRow bool = rows > 0
-
-	var err error
+	fmt.Print(hasRow)
 
 	if hasRow {
-		_, err = db.Exec("UPDATE countries SET views = views + 1 WHERE domain = ? AND country = ? AND weekStarting = ?;", domain, country, week.Format(time.DateOnly))
+		_, err := db.Exec("UPDATE countries SET views = views + 1 WHERE domain = ? AND country = ? AND weekStarting = ?;", domain, country, week.Format(time.DateOnly))
+		panicHandler.PanicIfErr("UpdatePageTable", err)
 	} else {
-		_, err = db.Exec("INSERT INTO countries (domain, country, weekStarting, views) VALUES (?, ?, ?, ?);",
+		r, err := db.Exec("INSERT INTO countries (domain, country, weekStarting, views) VALUES (?, ?, ?, ?);",
 			domain, country, week.Format(time.DateOnly), 1)
+		fmt.Print(r.RowsAffected())
+		panicHandler.PanicIfErr("UpdatePageTable", err)
 	}
-	panicHandler.PanicIfErr("UpdatePageTable", err)
 }
 
 func CreateNewEntry(body io.ReadCloser) {
@@ -59,7 +63,7 @@ func CreateNewEntry(body io.ReadCloser) {
 		monday = monday.Add((time.Hour * -24))
 	}
 
-	UpdateCountryTable(new.Domain, new.Country, monday)
+	// UpdateCountryTable(new.Domain, new.Country, monday)
 	UpdatePageTable(new.Domain, new.Path, monday)
 }
 

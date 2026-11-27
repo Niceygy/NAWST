@@ -6,20 +6,20 @@ const nawst = function () {
     var endpoint = "/script/ingest"
     var payloadBody = {};
     
-    if ((pageStatusCode == 200 || pageStatusCode == undefined) && window.NAWST_ERROR_MSG == undefined) {
+    // if ((pageStatusCode == 200 || pageStatusCode == undefined) && window.NAWST_ERROR_MSG == undefined) {
         payloadBody = {
             tz: Intl.DateTimeFormat().resolvedOptions().timeZone, //timezone
             dm: window.location.hostname, //domain, e.g. niceygy.net
             pt: window.location.pathname, //path, e.g. /home/article
         };
-    } else {
-        payloadBody = {
-            ms: window.NAWST_ERROR_MSG ? window.NAWST_ERROR_MSG : pageStatusCode, //error message
-            dm: window.location.hostname, //domain, e.g. niceygy.net
-            pt: window.location.pathname, //path, e.g. /home/article
-        };
-        endpoint = "/script/errorIngest"
-    }
+    // } else {
+    //     payloadBody = {
+    //         ms: window.NAWST_ERROR_MSG ? window.NAWST_ERROR_MSG : pageStatusCode, //error message
+    //         dm: window.location.hostname, //domain, e.g. niceygy.net
+    //         pt: window.location.pathname, //path, e.g. /home/article
+    //     };
+    //     endpoint = "/script/errorIngest"
+    // }
     fetch(`${serverURL}${endpoint}`, {
         headers: {
             "Content-Type": "application/json",
